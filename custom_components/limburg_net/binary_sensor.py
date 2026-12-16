@@ -40,10 +40,5 @@ class LimburgNetDayBinarySensor(LimburgNetDayEntity, BinarySensorEntity):
     """On when any waste type is collected on a given day."""
 
     @property
-    def icon(self) -> str:
-        # Fixed, so both sensors look the same in alert badges whatever is collected.
-        return "mdi:trash-can"
-
-    @property
     def is_on(self) -> bool:
         return bool(self._collected_types)
