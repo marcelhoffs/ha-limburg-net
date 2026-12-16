@@ -7,7 +7,6 @@ from types import SimpleNamespace
 import pytest
 from homeassistant.util import dt as dt_util
 
-from custom_components.limburg_net.const import get_waste_type_icon
 from custom_components.limburg_net.sensor import (
     LimburgNetDaySensor,
     LimburgNetSensor,
@@ -152,14 +151,14 @@ def test_day_sensor_shows_dutch_placeholder_when_no_collection(
 def test_day_sensor_icon_no_collection():
     sensor = _day_sensor({}, day_offset=0)
 
-    assert sensor.icon == "mdi:calendar-remove-outline"
+    assert sensor.icon == "mdi:trash-can"
 
 
 def test_day_sensor_icon_single_type(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(dt_util, "now", lambda: datetime(2026, 8, 20))
     sensor = _day_sensor({"PMD": [date(2026, 8, 20)]}, day_offset=0)
 
-    assert sensor.icon == get_waste_type_icon("PMD")
+    assert sensor.icon == "mdi:trash-can"
 
 
 def test_day_sensor_icon_multiple_types(monkeypatch: pytest.MonkeyPatch):

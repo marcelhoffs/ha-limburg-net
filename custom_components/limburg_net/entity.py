@@ -7,7 +7,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, get_waste_type_icon, get_waste_type_name
+from .const import DOMAIN, get_waste_type_name
 from .coordinator import LimburgNetConfigEntry, LimburgNetCoordinator
 
 
@@ -53,14 +53,8 @@ class LimburgNetDayEntity(CoordinatorEntity[LimburgNetCoordinator]):
             if target in dates
         )
 
-    @property
-    def icon(self) -> str:
-        types = self._collected_types
-        if not types:
-            return "mdi:calendar-remove-outline"
-        if len(types) == 1:
-            return get_waste_type_icon(types[0])
-        return "mdi:trash-can"
+    # Fixed, so today/tomorrow look the same in badges whatever is collected.
+    _attr_icon = "mdi:trash-can"
 
     @property
     def extra_state_attributes(self) -> dict[str, list[str]]:
