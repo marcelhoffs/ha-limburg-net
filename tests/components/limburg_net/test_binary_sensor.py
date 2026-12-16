@@ -11,7 +11,6 @@ from custom_components.limburg_net.binary_sensor import (
     LimburgNetDayBinarySensor,
     async_setup_entry,
 )
-from custom_components.limburg_net.const import get_waste_type_icon
 
 
 class _FakeCoordinator:
@@ -49,14 +48,14 @@ def test_off_when_no_collection_today():
 
     assert sensor.is_on is False
     assert sensor.extra_state_attributes == {"waste_types": []}
-    assert sensor.icon == "mdi:calendar-remove-outline"
+    assert sensor.icon == "mdi:trash-can"
 
 
 def test_uses_day_offset_for_tomorrow():
     sensor = _binary_sensor({"PMD": [date(2026, 8, 21)]}, day_offset=1)
 
     assert sensor.is_on is True
-    assert sensor.icon == get_waste_type_icon("PMD")
+    assert sensor.icon == "mdi:trash-can"
 
 
 def test_waste_types_attribute_is_localized():
