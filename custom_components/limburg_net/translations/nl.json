@@ -36,6 +36,10 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "collection_today": { "name": "Ophaling vandaag" },
+      "collection_tomorrow": { "name": "Ophaling morgen" }
+    },
     "calendar": {
       "collections": { "name": "Afvalophaling" }
     },

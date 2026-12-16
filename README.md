@@ -35,6 +35,9 @@ This repo contains two packages:
     `{{ state_attr('sensor.x_tomorrow', 'waste_types') | length > 0 }}`
   - a specific type tomorrow, via its date sensor:
     `{{ is_state('sensor.x_pmd', (now() + timedelta(days=1)).strftime('%Y-%m-%d')) }}`
+- Two binary sensors, `Collection today` and `Collection tomorrow`, are on
+  when anything is collected that day. Use them for alert badges or simple
+  automation triggers; their `waste_types` attribute lists what is collected.
 - A calendar entity with every collection as an all-day event, usable with
   calendar triggers.
 - An Options flow lets you change the polling interval later, also from the UI.

@@ -72,6 +72,8 @@ async def test_setup_creates_entities_and_unloads(hass: HomeAssistant) -> None:
     assert _state(hass, "sensor", entry, "tomorrow") is not None
     assert _state(hass, "sensor", entry, "pmd") is not None
     assert _state(hass, "calendar", entry, "calendar") is not None
+    assert _state(hass, "binary_sensor", entry, "collection_today") is not None
+    assert _state(hass, "binary_sensor", entry, "collection_tomorrow") is not None
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -110,6 +112,10 @@ async def test_entities_roll_over_at_midnight_without_refetch(
     assert _state(hass, "sensor", entry, "today").state == "No waste collection"
     assert _state(hass, "sensor", entry, "tomorrow").state == "PMD"
     assert _state(hass, "sensor", entry, "pmd").state == "2026-08-21"
+    assert _state(hass, "binary_sensor", entry, "collection_today").state == "off"
+    tomorrow = _state(hass, "binary_sensor", entry, "collection_tomorrow")
+    assert tomorrow.state == "on"
+    assert tomorrow.attributes["waste_types"] == ["PMD"]
 
     # Collection day: "today" picks it up right at midnight.
     freezer.move_to("2026-08-21 00:00:01+02:00")
@@ -118,6 +124,8 @@ async def test_entities_roll_over_at_midnight_without_refetch(
 
     assert _state(hass, "sensor", entry, "today").state == "PMD"
     assert _state(hass, "sensor", entry, "tomorrow").state == "No waste collection"
+    assert _state(hass, "binary_sensor", entry, "collection_today").state == "on"
+    assert _state(hass, "binary_sensor", entry, "collection_tomorrow").state == "off"
 
     # Day after: the per-type sensor no longer shows the passed date.
     freezer.move_to("2026-08-22 00:00:01+02:00")

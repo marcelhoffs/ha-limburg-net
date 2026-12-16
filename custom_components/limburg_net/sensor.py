@@ -1,7 +1,7 @@
 """Sensor platform for the Limburg.net Afvalkalender integration."""
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.core import HomeAssistant, callback
@@ -17,7 +17,7 @@ from .const import (
     get_waste_type_translation_key,
 )
 from .coordinator import LimburgNetConfigEntry, LimburgNetCoordinator
-from .entity import device_info
+from .entity import LimburgNetDayEntity, device_info
 
 
 async def async_setup_entry(
@@ -93,37 +93,8 @@ class LimburgNetSensor(CoordinatorEntity[LimburgNetCoordinator], SensorEntity):
         return {"upcoming_dates": [d.isoformat() for d in self._upcoming_dates]}
 
 
-class LimburgNetDaySensor(CoordinatorEntity[LimburgNetCoordinator], SensorEntity):
+class LimburgNetDaySensor(LimburgNetDayEntity, SensorEntity):
     """Lists which waste type(s), if any, are collected on a given day."""
-
-    _attr_has_entity_name = True
-
-    def __init__(
-        self,
-        coordinator: LimburgNetCoordinator,
-        entry: LimburgNetConfigEntry,
-        day_offset: int,
-        translation_key: str,
-        unique_suffix: str,
-    ) -> None:
-        super().__init__(coordinator)
-        self._day_offset = day_offset
-        self._attr_translation_key = translation_key
-        self._attr_unique_id = f"{entry.entry_id}_{unique_suffix}"
-        self._attr_device_info = device_info(entry)
-
-    @property
-    def _target_date(self) -> date:
-        return dt_util.now().date() + timedelta(days=self._day_offset)
-
-    @property
-    def _collected_types(self) -> list[str]:
-        target = self._target_date
-        return sorted(
-            waste_type
-            for waste_type, dates in self.coordinator.data.items()
-            if target in dates
-        )
 
     @property
     def native_value(self) -> str:
@@ -132,19 +103,3 @@ class LimburgNetDaySensor(CoordinatorEntity[LimburgNetCoordinator], SensorEntity
             return get_no_collection_text(self.hass.config.language)
         language = self.hass.config.language
         return ", ".join(get_waste_type_name(t, language) for t in types)
-
-    @property
-    def icon(self) -> str:
-        types = self._collected_types
-        if not types:
-            return "mdi:calendar-remove-outline"
-        if len(types) == 1:
-            return get_waste_type_icon(types[0])
-        return "mdi:trash-can"
-
-    @property
-    def extra_state_attributes(self) -> dict[str, list[str]]:
-        language = self.hass.config.language
-        return {
-            "waste_types": [get_waste_type_name(t, language) for t in self._collected_types]
-        }

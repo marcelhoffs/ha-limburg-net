@@ -13,7 +13,7 @@ from homeassistant.helpers.event import async_track_time_change
 from .const import CONF_SCAN_INTERVAL_HOURS, DEFAULT_SCAN_INTERVAL_HOURS
 from .coordinator import LimburgNetConfigEntry, LimburgNetCoordinator
 
-PLATFORMS = [Platform.CALENDAR, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: LimburgNetConfigEntry) -> bool:
